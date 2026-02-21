@@ -1,0 +1,146 @@
+/* =========================================
+   1) Insert sample data into Students
+========================================= */
+INSERT INTO Students (name, email, phone, level) VALUES
+('Ahmed Ali','ahmed.ali@gmail.com','01012345678',1),
+('Sara Mahmoud','sara.mh@gmail.com','01098765432',2),
+('Omar Hassan','omar.hs@gmail.com','01122334455',1),
+('Mona Ibrahim','mona.ib@gmail.com','01233445566',3),
+('Youssef Said','youssef.sd@gmail.com','01055667788',2);
+
+
+/* =========================================
+   2) Insert sample data into Instructors
+========================================= */
+INSERT INTO Instructors (name, email, phone) VALUES
+('Khaled Fathy','khaled.fathy@school.com','01011122233'),
+('Nadia Hussein','nadia.hussein@school.com','01044455566'),
+('Tamer Saad','tamer.saad@school.com','01299988877');
+
+
+/* =========================================
+   3) Update student email
+========================================= */
+UPDATE Students AS st
+SET st.email = 'a.ali@gmail.com'
+WHERE st.student_id = 1;
+
+
+/* =========================================
+   4) Insert sample data into Courses
+========================================= */
+INSERT INTO Courses (course_code, course_name, course_description, create_at) VALUES
+('CS101','Introduction to Programming','Basics of programming and algorithms.',NOW()),
+('CS201','Introduction to MySQL','Fundamentals of database design and SQL.',NOW()),
+('NT101','Network Fundamentals','Introduction to computer networks.',NOW()),
+('WD301','Web Development','Frontend and backend web technologies.',NOW());
+
+
+/* =========================================
+   5) Enroll a student in a course
+========================================= */
+INSERT INTO Enrollments (student_id, course_id)
+VALUES (1,1);
+
+
+/* =========================================
+   6) Delete an enrollment
+========================================= */
+DELETE FROM Enrollments
+WHERE enrollment_id = 1;
+
+
+/* =========================================
+   7) Get total number of students
+========================================= */
+SELECT COUNT(student_id) AS students_count
+FROM Students;
+
+
+/* =========================================
+   8) Students enrolled in "Introduction to MySQL"
+========================================= */
+SELECT c.course_name,
+       COUNT(e.student_id) AS enrolled_count
+FROM Courses c
+INNER JOIN Enrollments e ON e.course_id = c.course_id
+WHERE c.course_name = 'Introduction to MySQL'
+GROUP BY c.course_name;
+
+
+/* =========================================
+   9) Courses with instructor name (using JOIN)
+========================================= */
+SELECT c.course_name,
+       i.name AS instructor_name
+FROM Courses c
+JOIN Instructors i
+ON i.instructor_id = c.instructor_id;
+
+
+/* =========================================
+   10) Count students per course (GROUP BY)
+========================================= */
+SELECT c.course_name,
+       COUNT(e.student_id) AS total_students
+FROM Courses c
+LEFT JOIN Enrollments e
+ON c.course_id = e.course_id
+GROUP BY c.course_id, c.course_name;
+
+
+/* =========================================
+   11) Courses registered by a specific student
+========================================= */
+SELECT c.course_name
+FROM Courses c
+JOIN Enrollments e ON c.course_id = e.course_id
+JOIN Students s ON s.student_id = e.student_id
+WHERE s.name = 'Sara Mahmoud';
+
+
+/* =========================================
+   12) Instructors teaching more than one course
+========================================= */
+SELECT i.instructor_id,
+       i.name,
+       COUNT(c.course_id) AS total_courses
+FROM Instructors i
+JOIN Courses c ON c.instructor_id = i.instructor_id
+GROUP BY i.instructor_id, i.name
+HAVING COUNT(c.course_id) > 1;
+
+
+/* =========================================
+   13) Students not enrolled in any course
+========================================= */
+SELECT s.student_id,
+       s.name
+FROM Students s
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Enrollments e
+    WHERE e.student_id = s.student_id
+);
+
+
+/* =========================================
+   14) Number of courses per instructor
+========================================= */
+SELECT i.name,
+       COUNT(c.course_id) AS total_courses
+FROM Instructors i
+LEFT JOIN Courses c
+ON c.instructor_id = i.instructor_id
+GROUP BY i.instructor_id, i.name;
+
+
+/* =========================================
+   15) Average number of students per course
+========================================= */
+SELECT AVG(total_students) AS average_students
+FROM (
+    SELECT COUNT(e.student_id) AS total_students
+    FROM Enrollments e
+    GROUP BY e.course_id
+) AS course_counts;

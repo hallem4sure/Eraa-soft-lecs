@@ -1,0 +1,108 @@
+/* =========================================
+   1) Create Database
+========================================= */
+CREATE DATABASE IF NOT EXISTS school_system;
+USE school_system;
+
+
+/* =========================================
+   2) Create Students Table
+========================================= */
+CREATE TABLE Students (
+    student_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    phone VARCHAR(20),
+    level INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+/* =========================================
+   3) Create Instructors Table
+========================================= */
+CREATE TABLE Instructors (
+    instructor_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    phone VARCHAR(20),
+    hire_date DATE DEFAULT (CURRENT_DATE)
+);
+
+
+/* =========================================
+   4) Create Courses Table
+========================================= */
+CREATE TABLE Courses (
+    course_id INT AUTO_INCREMENT PRIMARY KEY,
+    course_code VARCHAR(20) UNIQUE NOT NULL,
+    course_name VARCHAR(150) NOT NULL,
+    course_description TEXT,
+    instructor_id INT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (instructor_id) 
+        REFERENCES Instructors(instructor_id)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE
+);
+
+
+/* =========================================
+   5) Create Enrollments Table
+========================================= */
+CREATE TABLE Enrollments (
+    enrollment_id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id INT NOT NULL,
+    course_id INT NOT NULL,
+    enrollment_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (student_id, course_id),
+    FOREIGN KEY (student_id) 
+        REFERENCES Students(student_id)
+        ON DELETE CASCADE,
+    FOREIGN KEY (course_id) 
+        REFERENCES Courses(course_id)
+        ON DELETE CASCADE
+);
+
+
+/* =========================================
+   6) Insert Sample Students (5)
+========================================= */
+INSERT INTO Students (name, email, phone, level) VALUES
+('Ahmed Ali', 'ahmed.ali@gmail.com', '01012345678', 1),
+('Sara Mahmoud', 'sara.mh@gmail.com', '01098765432', 2),
+('Omar Hassan', 'omar.hs@gmail.com', '01122334455', 1),
+('Mona Ibrahim', 'mona.ib@gmail.com', '01233445566', 3),
+('Youssef Said', 'youssef.sd@gmail.com', '01055667788', 2);
+
+
+/* =========================================
+   7) Insert Sample Instructors (3)
+========================================= */
+INSERT INTO Instructors (name, email, phone) VALUES
+('Khaled Fathy', 'khaled.fathy@school.com', '01011122233'),
+('Nadia Hussein', 'nadia.hussein@school.com', '01044455566'),
+('Tamer Saad', 'tamer.saad@school.com', '01299988877');
+
+
+/* =========================================
+   8) Insert Sample Courses (4)
+========================================= */
+INSERT INTO Courses (course_code, course_name, course_description, instructor_id) VALUES
+('CS101', 'Introduction to Programming', 'Basics of programming and algorithms.', 1),
+('DB201', 'Database Systems', 'Relational databases and SQL fundamentals.', 2),
+('NT150', 'Computer Networks', 'Networking principles and protocols.', 3),
+('WD301', 'Web Development', 'Frontend and backend web technologies.', 1);
+
+
+/* =========================================
+   9) Insert Sample Enrollments
+========================================= */
+INSERT INTO Enrollments (student_id, course_id) VALUES
+(1,1),
+(1,2),
+(2,2),
+(2,4),
+(3,1),
+(4,3),
+(5,4);
